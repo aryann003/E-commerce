@@ -1,6 +1,6 @@
 from urllib import request
 from django.shortcuts import render
-from .models import Products
+from .models import Products, Order
 from django.core.paginator import Paginator
 
 def index(request):
@@ -23,3 +23,28 @@ def detail(request, id):
     return render(request, 'shop/detail.html', {
         'product_object': product_object
     })
+
+def checkout(request):
+    if request.method == 'POST':
+        items = request.POST.get('items', '')
+        name = request.POST.get('name', '')
+        email = request.POST.get('email', '')
+        address = request.POST.get('address', '')
+        address2 = request.POST.get('address2', '')
+        city = request.POST.get('city', '')
+        state = request.POST.get('state', '')
+        zip_code = request.POST.get('zip_code', '')
+
+        print(name, email, address, address2, city, state, zip_code)
+        order = Order(
+            items=items,
+            name=name,
+            email=email,
+            address=address,
+            address2=address2,
+            city=city,
+            state=state,
+            zip_code=zip_code
+        )
+        order.save()
+    return render(request, 'shop/checkout.html')
