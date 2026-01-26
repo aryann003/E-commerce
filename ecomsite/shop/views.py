@@ -23,10 +23,14 @@ def detail(request, id):
     return render(request, 'shop/detail.html', {
         'product_object': product_object
     })
+import json
+from decimal import Decimal
+from django.shortcuts import render
+from .models import Order
 
 def checkout(request):
     if request.method == 'POST':
-        items = request.POST.get('items', '')
+        items = request.POST.get('items', '{}')  # JSON string of cart items
         name = request.POST.get('name', '')
         email = request.POST.get('email', '')
         address = request.POST.get('address', '')
@@ -35,7 +39,17 @@ def checkout(request):
         state = request.POST.get('state', '')
         zip_code = request.POST.get('zip_code', '')
 
-        print(name, email, address, address2, city, state, zip_code)
+        # Parse cart items JSON string into dictionary
+        cart = json.loads(items)
+
+        # Calculate total price from cart items
+        total_price = Decimal('0.00')
+        for key, value in cart.items():
+            quantity = value[0]
+            price = Decimal(str(value[2]))  # convert price to Decimal
+            total_price += quantity * price
+
+        # Create Order and save with total
         order = Order(
             items=items,
             name=name,
@@ -44,7 +58,9 @@ def checkout(request):
             address2=address2,
             city=city,
             state=state,
-            zip_code=zip_code
+            zip_code=zip_code,
+            total=str(total_price)  # save total as string, or change model to DecimalField
         )
         order.save()
+
     return render(request, 'shop/checkout.html')
